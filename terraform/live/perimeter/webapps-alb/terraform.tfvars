@@ -36,3 +36,9 @@ health_check_matcher = "200"
 # Keep false on the first apply so the ACM cert can DNS-validate against the
 # external DNS. Flip to true and re-apply once the cert is ISSUED.
 enable_https = false
+
+# Bumped 1 -> 2: the first webapps.insightgrouppr.com request
+# (arn:...:certificate/f490e894-44f3-4fee-aabf-33a2300f414b) ended FAILED and
+# can't be validated. Bumping forces a new request with a NEW validation CNAME;
+# publish the one from acm_validation_records in this apply's log.
+cert_request_serial = 2

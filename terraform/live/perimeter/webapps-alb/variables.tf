@@ -196,6 +196,39 @@ variable "enable_https" {
   default     = false
 }
 
+variable "cert_request_serial" {
+  description = <<-EOT
+    Bump this by one to throw away the current ACM certificate request and
+    issue a brand new one.
+
+    WHEN YOU NEED IT: a request that ends FAILED or VALIDATION_TIMED_OUT
+    (validation CNAME not published within 72 hours) can never be validated
+    afterwards; AWS's remedy is to request a new certificate. `status` is
+    computed, so a dead request shows NO plan diff and re-applying fixes
+    nothing. Bumping this serial forces the new request.
+
+    HOW IT WORKS: the certificate uses
+    `for_each = toset([tostring(var.cert_request_serial)])`, so the serial is
+    part of the resource address and a change is a create-then-destroy.
+
+    AFTER BUMPING: the new certificate has a DIFFERENT validation CNAME. Read
+    acm_validation_records from the apply log and publish that one at
+    Network Solutions; any previously published record is dead.
+
+    History:
+      1 -> initial request (implicit; the resource had no for_each yet).
+           arn:...:certificate/f490e894-44f3-4fee-aabf-33a2300f414b, FAILED.
+      2 -> re-request after that failure.
+  EOT
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.cert_request_serial >= 1 && floor(var.cert_request_serial) == var.cert_request_serial
+    error_message = "cert_request_serial must be a whole number >= 1."
+  }
+}
+
 # ----------------------------------------------------------------------------
 # WAF
 # ----------------------------------------------------------------------------
