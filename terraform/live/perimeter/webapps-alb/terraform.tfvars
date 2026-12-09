@@ -33,9 +33,12 @@ backend_port = 80
 health_check_path    = "/healthy.txt"
 health_check_matcher = "200"
 
-# Keep false on the first apply so the ACM cert can DNS-validate against the
-# external DNS. Flip to true and re-apply once the cert is ISSUED.
-enable_https = false
+# Stage 2: flipped to true once cert 2 (arn:...:certificate/8744c218-f14b-4fef-
+# 9536-ceb65d8a61bf) was ISSUED. Its validation CNAME was confirmed on
+# ns47/ns48.worldnic.com with no double-suffix. Attaches the HTTPS listener +
+# path rules; HTTP 301-redirects to HTTPS. Does NOT move user traffic: the
+# public hostname still points at the source-tenant ALB until cutover.
+enable_https = true
 
 # Bumped 1 -> 2: the first webapps.insightgrouppr.com request
 # (arn:...:certificate/f490e894-44f3-4fee-aabf-33a2300f414b) ended FAILED and
