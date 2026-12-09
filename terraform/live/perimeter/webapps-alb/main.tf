@@ -61,7 +61,7 @@ module "alb" {
   health_check_path    = var.health_check_path
   health_check_matcher = var.health_check_matcher
 
-  certificate_arn = var.enable_https ? aws_acm_certificate.webapps.arn : ""
+  certificate_arn = var.enable_https ? local.webapps_cert.arn : ""
   enable_waf      = true
   waf_web_acl_arn = module.waf.web_acl_arn
 
@@ -83,9 +83,19 @@ module "alb" {
 # the validation record. It's emitted via acm_validation_records for the DNS
 # admin to add once. No aws_acm_certificate_validation resource — it would
 # block apply waiting on a record TF doesn't control.
+#
+# The resource is keyed on cert_request_serial (for_each over a one-element
+# set) so the serial is part of the resource address. Bumping it in tfvars is
+# a create-then-destroy, which is the only way to force a fresh ACM request
+# through CI: a dead request (FAILED / VALIDATION_TIMED_OUT) shows no plan
+# diff because `status` is computed, and `-replace` is not available in the
+# workflow. Same mechanism as osticket-alb (#80); see the comment there for
+# the rejected alternatives.
 ###############################################################################
 
 resource "aws_acm_certificate" "webapps" {
+  for_each = toset([tostring(var.cert_request_serial)])
+
   domain_name       = var.app_host
   validation_method = "DNS"
 
@@ -97,6 +107,12 @@ resource "aws_acm_certificate" "webapps" {
     Cluster = "webapps"
     Role    = "webapps-alb-cert"
   }
+}
+
+locals {
+  # The one instance of the certificate above. Referenced instead of the
+  # resource directly so the for_each key lives in exactly one place.
+  webapps_cert = aws_acm_certificate.webapps[tostring(var.cert_request_serial)]
 }
 
 ###############################################################################
@@ -216,7 +232,7 @@ output "php73_target_group_arn" {
 
 output "certificate_arn" {
   description = "ACM cert ARN. Set enable_https=true once it's ISSUED."
-  value       = aws_acm_certificate.webapps.arn
+  value       = local.webapps_cert.arn
 }
 
 output "acm_validation_records" {
@@ -226,7 +242,7 @@ output "acm_validation_records" {
     and you can set enable_https=true and re-apply.
   EOT
   value = {
-    for dvo in aws_acm_certificate.webapps.domain_validation_options :
+    for dvo in local.webapps_cert.domain_validation_options :
     dvo.domain_name => {
       name  = dvo.resource_record_name
       type  = dvo.resource_record_type

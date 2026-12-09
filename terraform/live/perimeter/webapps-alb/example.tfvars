@@ -32,3 +32,7 @@ health_check_matcher = "200"
 
 # Keep false first so the cert can validate; flip once ISSUED.
 enable_https = false
+
+# Bump by one to discard the current ACM request and issue a new certificate
+# (needed when a request ends FAILED or VALIDATION_TIMED_OUT). See variables.tf.
+cert_request_serial = 1
