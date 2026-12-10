@@ -145,6 +145,11 @@ variable "php73_path_groups" {
     ["/testing_admin/*", "/testing2/*", "/clarocrm/*", "/aaa_referidos/*", "/ehret/*"],
     # 5 wildcards: /aeronet/* (1) + /ssspq*/* (2) + /sss_agencias_*/* (2)
     ["/aeronet/*", "/ssspq*/*", "/sss_agencias_*/*"],
+    # 1 wildcard. Not in the source WebappsALB rules (source served /thyssen/
+    # from the webapps catch-all box); added on client request because the
+    # Thyssen app is installed on webapps-php73. Own group, appended last, so
+    # the existing rules keep their priorities and the plan is add-only.
+    ["/thyssen/*"],
   ]
 
   validation {
