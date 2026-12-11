@@ -32,10 +32,6 @@ per-condition limit) in `var.php73_path_groups`. Everything not matching falls
 through to the listener default action -> the webapps (catch-all) box, exactly
 like the source `*` rule.
 
-Added after migration (not in the source rules): `/thyssen/*` -> php73, in its
-own rule. The source served `/thyssen/` from the webapps catch-all box; the
-client asked for it on php73, where the Thyssen app is installed.
-
 ### What was dropped
 
 The source had a second HTTPS listener on **:3000** -> a `Grafana` target group
