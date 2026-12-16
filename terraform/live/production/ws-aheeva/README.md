@@ -87,7 +87,7 @@ under cutover pressure.
 |---|---|---|
 | **990** (FTPS control) | 8 /32s: Insight WNet `64.89.2.20`, QNAP217 `64.89.2.21`, Insight FiberX `154.64.223.34`, Insight Liberty `24.139.143.242`, HCS `162.246.173.122`, Accepta PY `20.75.27.51` + `104.209.183.94`, Gonzalo `97.102.155.98` | **Yes** — at the NLB SG, same 8 |
 | **40000-40500** (FTPS passive) | Same 8 /32s | **Yes, narrowed to 40000-40019** |
-| **8081** | `10.0.100.0/24` ("Aheeva-srv-wsIF") + **`0.0.0.0/0`** + Gonzalo | **Partly** — CTI v7 only (`10.12.0.42/32`). The world-open rule is not carried. |
+| **8081** | `10.0.100.0/24` ("Aheeva-srv-wsIF") + **`0.0.0.0/0`** + Gonzalo | **Partly** — CTI v7 only (`10.12.0.203/32`). The world-open rule is not carried. |
 | **8025** | **`0.0.0.0/0`**, no description | **No** — purpose unknown, not reproducing a world-open port |
 | **8078** | `34.239.135.131` ("GQA test") | **No** — looks like a test fixture; confirm before adding |
 | **3389** (RDP) | 5 admin /32s | **No** — use SSM. If Windows and RDP is unavoidable, tunnel it via SSM port forwarding |
@@ -99,7 +99,7 @@ under cutover pressure.
 **`8081` is load-bearing and easy to miss.** `10.0.100.0/24` is CTI v7's subnet in the
 source (it sits at `10.0.100.227`), and the rule is described `Aheeva-srv-wsIF` — so
 CTI v7 calls WS Aheeva's web-service interface on 8081. Miss it and the cluster is
-broken in a way that FTPS testing will never surface. CTI v7 is `10.12.0.42` here.
+broken in a way that FTPS testing will never surface. CTI v7 is `10.12.0.203` here.
 
 **The all-traffic rule hides the real port list.** Because CTI v7's subnet and its old
 public IP are both inside it, 8081 could be one of several ports CTI v7 actually uses —

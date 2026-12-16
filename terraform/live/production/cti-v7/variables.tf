@@ -138,6 +138,16 @@ variable "sip_peer_cidrs" {
   ]
 }
 
+variable "cluster_sip_cidrs" {
+  description = "Aheeva Asterisk boxes allowed SIP 5060 (TCP+UDP) to Kamailio on this box."
+  type        = list(string)
+  default     = []
+}
+variable "admin_ssh_cidrs" {
+  description = "CIDRs allowed SSH 22 (bastion path; this box has no working SSM agent)."
+  type        = list(string)
+  default     = []
+}
 variable "rtp_extra_cidrs" {
   description = <<-EOT
     Additional CIDRs allowed on the RTP range beyond the SIP peers. Includes

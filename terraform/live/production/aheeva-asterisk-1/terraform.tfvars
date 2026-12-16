@@ -37,3 +37,6 @@ root_volume_size_gib = 100
 # all take their variables.tf defaults unless overridden here.
 
 # ebs_kms_key_arn left unset — auto-resolves the LZA EBS key.
+# CTI v7 (10.12.0.203, public subnet) runs the Kamailio proxy that dispatches
+# calls here on SIP 5080. Outside the app-subnet intra_cluster_cidrs default.
+cti_v7_cidrs = ["10.12.0.203/32"]

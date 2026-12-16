@@ -64,3 +64,9 @@ rtp_from_port = 10000
 rtp_to_port   = 11000
 
 admin_ingress_cidr = "10.0.0.0/20"
+# Aheeva Asterisk boxes -> Kamailio SIP 5060. asterisk-1 = 10.12.1.80 (source
+# 10.0.100.148, "asterisk11" in the dispatcher). asterisk02/03 have no leaf in this repo yet.
+cluster_sip_cidrs = ["10.12.1.80/32"]
+# SSH from cti-v7-ddhelper (10.12.1.16), the SSM-managed bastion in the app
+# subnet. Remove with ddhelper if this box ever gets a working SSM agent.
+admin_ssh_cidrs = ["10.12.1.16/32"]

@@ -140,7 +140,7 @@ admin_rdp_cidrs = ["10.12.1.16/32"]
 # described "Aheeva-srv-wsIF" — that subnet is CTI v7's (it sits at 10.0.100.227
 # there). So CTI v7 calls WS Aheeva's web-service interface on 8081, and without an
 # equivalent rule the cluster is broken in a way FTPS testing will not reveal.
-# In the new tenant CTI v7 is 10.12.0.42.
+# In the new tenant CTI v7 is 10.12.0.203 (public subnet; was mis-recorded as .42).
 #
 # ⚠️ CONFIRM before cutover: that 8081 is the only port CTI v7 needs. The source
 # also has a blanket all-traffic rule that includes CTI v7's subnet and its old
@@ -148,7 +148,7 @@ admin_rdp_cidrs = ["10.12.1.16/32"]
 # not a complete picture. If CTI v7 uses other ports they are currently hidden
 # inside that all-traffic rule.
 extra_app_ports = [8081]
-extra_app_cidrs = ["10.12.0.42/32"] # CTI v7 in shared-prod
+extra_app_cidrs = ["10.12.0.203/32"] # CTI v7 in shared-prod
 
 # NOT reproduced from the source, on purpose:
 #   8025  -> open to 0.0.0.0/0 there, purpose unknown. Not carrying that over.

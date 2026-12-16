@@ -134,6 +134,11 @@ variable "db_client_cidrs" {
   default     = ["10.12.1.0/24"]
 }
 
+variable "cti_v7_cidrs" {
+  description = "CTI v7 private IP(s) allowed MySQL on this box. CTI v7 is in the shared-prod public subnet, outside the db_client_cidrs default."
+  type        = list(string)
+  default     = []
+}
 variable "admin_cidrs" {
   description = "CIDRs allowed SSH (22) and the Aheeva admin GUI (8443). Default = shared-prod app subnet (bastion/EICE path)."
   type        = list(string)
