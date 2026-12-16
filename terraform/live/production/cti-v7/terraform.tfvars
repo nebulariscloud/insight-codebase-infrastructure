@@ -37,7 +37,9 @@ ami_id = "ami-0289fff8a491f450a"
 vpc_id           = "vpc-04a8720d0ddb40713"
 public_subnet_id = "subnet-08ce7fb6c30eed107"
 
-root_volume_size_gib = 200
+# Grown 200 -> 300 GiB on the live volume outside Terraform; matched here so
+# plan does not try to shrink it (EBS cannot shrink).
+root_volume_size_gib = 300
 
 # SSH key pair for admin access (create it before applying — see variables.tf).
 # Needed because this CentOS box has no SSM/EC2-Instance-Connect agent.
@@ -64,3 +66,9 @@ rtp_from_port = 10000
 rtp_to_port   = 11000
 
 admin_ingress_cidr = "10.0.0.0/20"
+# Aheeva Asterisk boxes -> Kamailio SIP 5060. asterisk-1 = 10.12.1.80 (source
+# 10.0.100.148, "asterisk11" in the dispatcher). asterisk02/03 have no leaf in this repo yet.
+cluster_sip_cidrs = ["10.12.1.80/32"]
+# SSH from cti-v7-ddhelper (10.12.1.16), the SSM-managed bastion in the app
+# subnet. Remove with ddhelper if this box ever gets a working SSM agent.
+admin_ssh_cidrs = ["10.12.1.16/32"]

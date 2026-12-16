@@ -69,7 +69,30 @@ locals {
     }
   ]
 
-  ingress_rules = concat(local.sip_rules, local.rtp_rules, local.admin_rules)
+  # Asterisk cluster -> Kamailio SIP 5060 (TCP+UDP). kamailio.cfg routes
+  # INVITEs whose $src_ip is an Asterisk box, so they must be able to reach it.
+  cluster_sip_rules = flatten([
+    for proto in ["udp", "tcp"] : [
+      for c in var.cluster_sip_cidrs : {
+        from_port   = 5060
+        to_port     = 5060
+        protocol    = proto
+        cidr_blocks = [c]
+        description = "SIP 5060/${proto} from Aheeva Asterisk ${c}"
+      }
+    ]
+  ])
+  # OS-level SSH. The CentOS image has no working SSM/EIC agent, so SSH from
+  # the SSM-managed ddhelper bastion is the only private way in.
+  admin_ssh_rules = [for c in var.admin_ssh_cidrs : {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [c]
+    description = "SSH 22 from bastion ${c}"
+  }]
+  # New lists appended last so existing rule keys (which embed the index) stay put.
+  ingress_rules = concat(local.sip_rules, local.rtp_rules, local.admin_rules, local.cluster_sip_rules, local.admin_ssh_rules)
 
   # Resolve the LZA EBS key ARN automatically unless overridden in tfvars.
   ebs_kms_key_arn = var.ebs_kms_key_arn != "" ? var.ebs_kms_key_arn : data.aws_kms_key.ebs.arn

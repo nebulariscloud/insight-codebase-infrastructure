@@ -30,3 +30,6 @@ root_volume_size_gib = 200
 # app subnet). If this box serves no voice, set voice_source_cidrs = [].
 
 # ebs_kms_key_arn left unset — auto-resolves the LZA EBS key.
+# CTI v7 (10.12.0.203, public subnet) -> MySQL 3306. Its Kamailio pointed at
+# this box in the source. Outside the app-subnet db_client_cidrs default.
+cti_v7_cidrs = ["10.12.0.203/32"]

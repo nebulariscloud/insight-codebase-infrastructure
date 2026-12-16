@@ -81,6 +81,21 @@ locals {
     description = "MySQL ${var.db_port} from ${c}"
   }]
 
+  # CTI v7 (Kamailio SIP proxy) -> Asterisk SIP 5080, TCP+UDP. CTI v7 sits in
+  # the shared-prod PUBLIC subnet (Option B EIP), outside intra_cluster_cidrs'
+  # app-subnet default, so it needs its own rules. Kept separate from
+  # intra_cluster_cidrs so adding it does not reshuffle the existing rule keys.
+  cti_v7_sip_rules = flatten([
+    for proto in ["tcp", "udp"] : [
+      for c in var.cti_v7_cidrs : {
+        from_port   = var.sip_port
+        to_port     = var.sip_port
+        protocol    = proto
+        cidr_blocks = [c]
+        description = "SIP ${var.sip_port}/${proto} from CTI v7 Kamailio ${c}"
+      }
+    ]
+  ])
   # Admin: SSH 22 + Aheeva GUI 8443 from admin scope.
   admin_rules = flatten([
     for p in [22, 8443] : [
@@ -101,6 +116,8 @@ locals {
     local.voice_5002_rules,
     local.db_rules,
     local.admin_rules,
+    # Appended last so existing rule keys (which embed the list index) stay put.
+    local.cti_v7_sip_rules,
   )
 
   ebs_kms_key_arn = var.ebs_kms_key_arn != "" ? var.ebs_kms_key_arn : data.aws_kms_key.ebs.arn

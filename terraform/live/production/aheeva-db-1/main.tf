@@ -69,6 +69,17 @@ locals {
     description = "MySQL ${var.db_port} from ${c}"
   }]
 
+  # CTI v7 -> MySQL. In the source, CTI v7's Kamailio used this box as its DB
+  # (DBURL 10.0.100.221 = DB 1). CTI v7 is in the shared-prod public subnet,
+  # outside the app-subnet db_client_cidrs default. Separate list so adding it
+  # does not reshuffle the existing rule keys.
+  cti_v7_db_rules = [for c in var.cti_v7_cidrs : {
+    from_port   = var.db_port
+    to_port     = var.db_port
+    protocol    = "tcp"
+    cidr_blocks = [c]
+    description = "MySQL ${var.db_port} from CTI v7 ${c}"
+  }]
   admin_rules = flatten([
     for p in [22, 8443] : [
       for c in var.admin_cidrs : {
@@ -88,6 +99,8 @@ locals {
     local.voice_5002_rules,
     local.db_rules,
     local.admin_rules,
+    # Appended last so existing rule keys (which embed the list index) stay put.
+    local.cti_v7_db_rules,
   )
 
   ebs_kms_key_arn = var.ebs_kms_key_arn != "" ? var.ebs_kms_key_arn : data.aws_kms_key.ebs.arn
