@@ -147,7 +147,10 @@ admin_rdp_cidrs = ["10.12.1.16/32"]
 # public IP (54.152.253.96), so 8081 is an inference from the one *specific* rule,
 # not a complete picture. If CTI v7 uses other ports they are currently hidden
 # inside that all-traffic rule.
-extra_app_ports = [8081]
+# 8443-8446: the four IVR web services. CTI v7's nginx IVR proxy
+# (/etc/nginx/conf.d/ivr-proxy.conf, local 9000-9003) forwards to them.
+# Listed after 8081 so the existing 8081 rule key does not shift.
+extra_app_ports = [8081, 8443, 8444, 8445, 8446]
 extra_app_cidrs = ["10.12.0.203/32"] # CTI v7 in shared-prod
 
 # NOT reproduced from the source, on purpose:
