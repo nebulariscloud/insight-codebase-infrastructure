@@ -150,7 +150,12 @@ admin_rdp_cidrs = ["10.12.1.16/32"]
 # 8443-8446: the four IVR web services. CTI v7's nginx IVR proxy
 # (/etc/nginx/conf.d/ivr-proxy.conf, local 9000-9003) forwards to them.
 # Listed after 8081 so the existing 8081 rule key does not shift.
-extra_app_ports = [8081, 8443, 8444, 8445, 8446]
+# 8025 (ivr_pagos_2020: Dynamics_IVR / Oriental_IVR .asmx) and 8028 (maxsip:
+# MaxSip.asmx): SOAP web services the CTI's IVR routing scripts call
+# (aheevaccs_1.cfg_routing_script). Scoped to CTI v7 only; the source had
+# 8025 open to 0.0.0.0/0, which is still deliberately not carried over.
+# Appended last so existing rule keys do not shift.
+extra_app_ports = [8081, 8443, 8444, 8445, 8446, 8025, 8028]
 extra_app_cidrs = ["10.12.0.203/32"] # CTI v7 in shared-prod
 
 # NOT reproduced from the source, on purpose:
