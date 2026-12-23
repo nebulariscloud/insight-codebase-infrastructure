@@ -151,6 +151,11 @@ variable "db_client_cidrs" {
   default     = ["10.12.1.0/24"]
 }
 
+variable "cti_v7_mgmt_ports" {
+  description = "Asterisk management ports CTI v7 needs: AMI (cfg_switch.MANAGER_PORT) and ARI (cfg_switch.ARI_PORT)."
+  type        = list(number)
+  default     = [5038, 8088]
+}
 variable "cti_v7_cidrs" {
   description = <<-EOT
     CTI v7 private IP(s). Its Kamailio dispatcher sends calls to this box on
