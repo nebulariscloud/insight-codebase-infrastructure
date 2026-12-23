@@ -82,6 +82,21 @@ locals {
       }
     ]
   ])
+  # Asterisk cluster -> CTI. Each Asterisk box runs aheeva-pbxproxy, which
+  # connects OUT to the CTI (aheevaCTI listens on 8765). Without it the CTI has
+  # no PBX: agent logins fail with PbxServer[] not available. The source
+  # covered this with its all-traffic intra-cluster rule.
+  cluster_cti_rules = flatten([
+    for p in var.cluster_cti_ports : [
+      for c in var.cluster_sip_cidrs : {
+        from_port   = p
+        to_port     = p
+        protocol    = "tcp"
+        cidr_blocks = [c]
+        description = "Aheeva CTI ${p}/tcp from pbxproxy ${c}"
+      }
+    ]
+  ])
   # OS-level SSH. The CentOS image has no working SSM/EIC agent, so SSH from
   # the SSM-managed ddhelper bastion is the only private way in.
   admin_ssh_rules = [for c in var.admin_ssh_cidrs : {
@@ -92,7 +107,7 @@ locals {
     description = "SSH 22 from bastion ${c}"
   }]
   # New lists appended last so existing rule keys (which embed the index) stay put.
-  ingress_rules = concat(local.sip_rules, local.rtp_rules, local.admin_rules, local.cluster_sip_rules, local.admin_ssh_rules)
+  ingress_rules = concat(local.sip_rules, local.rtp_rules, local.admin_rules, local.cluster_sip_rules, local.admin_ssh_rules, local.cluster_cti_rules)
 
   # Resolve the LZA EBS key ARN automatically unless overridden in tfvars.
   ebs_kms_key_arn = var.ebs_kms_key_arn != "" ? var.ebs_kms_key_arn : data.aws_kms_key.ebs.arn
