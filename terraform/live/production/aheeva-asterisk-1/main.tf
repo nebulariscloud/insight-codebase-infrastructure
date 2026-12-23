@@ -85,6 +85,21 @@ locals {
   # the shared-prod PUBLIC subnet (Option B EIP), outside intra_cluster_cidrs'
   # app-subnet default, so it needs its own rules. Kept separate from
   # intra_cluster_cidrs so adding it does not reshuffle the existing rule keys.
+  # CTI v7 -> Asterisk management: AMI 5038 and ARI 8088 (cfg_switch
+  # MANAGER_PORT / ARI_PORT). The CTI uses these to track peers and control
+  # calls; without them every agent login fails with PbxServer[] not available.
+  # The source covered this with its all-traffic intra-cluster rule.
+  cti_v7_mgmt_rules = flatten([
+    for p in var.cti_v7_mgmt_ports : [
+      for c in var.cti_v7_cidrs : {
+        from_port   = p
+        to_port     = p
+        protocol    = "tcp"
+        cidr_blocks = [c]
+        description = "Asterisk mgmt ${p}/tcp from CTI v7 ${c}"
+      }
+    ]
+  ])
   cti_v7_sip_rules = flatten([
     for proto in ["tcp", "udp"] : [
       for c in var.cti_v7_cidrs : {
@@ -118,6 +133,8 @@ locals {
     local.admin_rules,
     # Appended last so existing rule keys (which embed the list index) stay put.
     local.cti_v7_sip_rules,
+    # Appended last so existing rule keys (which embed the list index) stay put.
+    local.cti_v7_mgmt_rules,
   )
 
   ebs_kms_key_arn = var.ebs_kms_key_arn != "" ? var.ebs_kms_key_arn : data.aws_kms_key.ebs.arn
