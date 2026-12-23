@@ -144,9 +144,9 @@ variable "cluster_sip_cidrs" {
   default     = []
 }
 variable "cluster_cti_ports" {
-  description = "CTI ports the Asterisk boxes' pbxproxy connects to (cluster_sip_cidrs). aheevaCTI listens on 8765."
+  description = "Ports the Asterisk boxes' pbxproxy connects to on this box (cluster_sip_cidrs): aheevaCTI 8765, Redis 6379 (pbxproxy DATASTORE_URL)."
   type        = list(number)
-  default     = [8765]
+  default     = [8765, 6379]
 }
 variable "admin_ssh_cidrs" {
   description = "CIDRs allowed SSH 22 (bastion path; this box has no working SSM agent)."
