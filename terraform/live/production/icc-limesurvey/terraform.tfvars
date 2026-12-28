@@ -35,3 +35,7 @@ app_ports        = [80, 443]
 ingress_vpc_cidr = "10.0.0.0/20"
 
 # ebs_kms_key_arn left unset — auto-resolves the LZA EBS key.
+
+# Admin SSH via the shared-prod EC2 Instance Connect Endpoint
+# (eice-016d444b1583e9632), same SG the other app-a leaves use.
+eice_security_group_id = "sg-0a990a87e6abca926"
