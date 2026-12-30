@@ -27,10 +27,8 @@ backend_port       = 80
 health_check_path    = "/"
 health_check_matcher = "200,301,302"
 
-# Stage 1: HTTP-only, ACM cert for limesurvey_host created PENDING. Publish the
-# acm_validation_records CNAME at the DNS provider; once the cert is ISSUED, set
-# this to true (stage 2). See the SG rule limit note in main.tf before flipping.
-enable_https = false
+# Stage 2: cert ISSUED (2026-12-30), HTTPS listener on, HTTP 301-redirects (no :80 ingress, see main.tf).
+enable_https = true
 
 # allowed_source_cidrs defaults to the partner allowlist in variables.tf
 # (carried from the source webserver SG's :443 rule). Override here to change it.
@@ -42,4 +40,4 @@ cert_request_serial = 1
 
 # Step 1 of 2: false. Set true (with enable_https = true) in step 2, after the
 # module-managed :80 rules are destroyed and the ACM cert is ISSUED.
-open_https_ingress = false
+open_https_ingress = true
