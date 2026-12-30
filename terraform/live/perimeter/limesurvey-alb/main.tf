@@ -44,16 +44,15 @@ module "alb" {
   vpc_id     = var.ingress_vpc_id
   subnet_ids = var.public_subnet_ids
 
-  scheme        = "internet-facing"
-  ingress_cidrs = var.allowed_source_cidrs
-
-  # HTTP-only interim + a ~33-CIDR partner allowlist = 66 SG rules if both
-  # ports open, over the 60-per-SG limit (RulesPerSecurityGroupLimitExceeded,
-  # hit 2026-09-24). No HTTPS listener yet, so skip the :443 ingress rules —
-  # halves the count to ~33. NOTE for stage 2 (enable_https = true): ~34 CIDRs
-  # x 2 ports = 68 rules, over the 60 limit - resolve before flipping (e.g. drop
-  # :80 rules or raise the SG rules quota).
-  open_https_ingress = false
+  scheme = "internet-facing"
+  # The module opens BOTH :80 and :443 for every CIDR in ingress_cidrs. With the
+  # ~34-CIDR partner allowlist that is ~68 SG rules, over the 60-per-SG limit
+  # (RulesPerSecurityGroupLimitExceeded, hit 2026-09-24). So the module gets no
+  # CIDRs and this leaf manages the :443 ingress rules itself (see
+  # aws_vpc_security_group_ingress_rule.https below). :80 is deliberately not
+  # opened: clients must use https://. The :80 listener still exists (301 to
+  # HTTPS once a cert is attached) but nothing can reach it.
+  ingress_cidrs = []
 
   # LimeSurvey speaks plain HTTP on the instance; the ALB terminates client
   # traffic. No cert yet -> HTTP listener forwards (see the header note).
@@ -112,6 +111,23 @@ resource "aws_acm_certificate" "limesurvey" {
 
 locals {
   limesurvey_cert = aws_acm_certificate.limesurvey[tostring(var.cert_request_serial)]
+}
+
+###############################################################################
+# :443 ingress from the partner allowlist (one rule per CIDR, ~34 rules).
+#
+# Gated on var.open_https_ingress so it can be rolled out AFTER the module's
+# old per-CIDR :80/:443 rules are gone: Terraform runs creates and deletes in
+# parallel, so doing both in one apply could briefly exceed the 60-rule limit.
+###############################################################################
+resource "aws_vpc_security_group_ingress_rule" "https" {
+  for_each          = var.open_https_ingress ? toset(var.allowed_source_cidrs) : toset([])
+  security_group_id = module.alb.security_group_id
+  cidr_ipv4         = each.value
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+  description       = "HTTPS from ${each.value}"
 }
 
 ###############################################################################

@@ -141,6 +141,17 @@ variable "cert_request_serial" {
   }
 }
 
+variable "open_https_ingress" {
+  description = <<-EOT
+    Open :443 on the ALB security group for each CIDR in allowed_source_cidrs.
+    Keep false until the old module-managed rules have been removed (the SG
+    cannot hold both sets: ~68 rules > the 60 limit), then set true together
+    with enable_https.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "enable_https" {
   description = <<-EOT
     INTERIM: false. There is no domain/cert yet, so the ALB serves LimeSurvey
