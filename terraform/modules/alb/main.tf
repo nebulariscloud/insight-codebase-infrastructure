@@ -14,8 +14,11 @@ resource "aws_security_group" "alb" {
   }
 }
 
+# Gated on open_http_ingress (default true, so a no-op for every existing
+# caller). Set false on an HTTPS-only ALB with a large allowlist to stay under
+# the 60-rules-per-SG limit; the :80 listener still exists but is unreachable.
 resource "aws_vpc_security_group_ingress_rule" "http" {
-  for_each          = toset(var.ingress_cidrs)
+  for_each          = var.open_http_ingress ? toset(var.ingress_cidrs) : toset([])
   security_group_id = aws_security_group.alb.id
   cidr_ipv4         = each.value
   from_port         = 80

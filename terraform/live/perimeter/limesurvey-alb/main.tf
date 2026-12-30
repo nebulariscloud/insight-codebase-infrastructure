@@ -47,12 +47,13 @@ module "alb" {
   scheme        = "internet-facing"
   ingress_cidrs = var.allowed_source_cidrs
 
-  # HTTP-only interim + a ~33-CIDR partner allowlist = 66 SG rules if both
-  # ports open, over the 60-per-SG limit (RulesPerSecurityGroupLimitExceeded,
-  # hit 2026-09-24). No HTTPS listener yet, so skip the :443 ingress rules —
-  # halves the count to ~33. NOTE for stage 2 (enable_https = true): ~34 CIDRs
-  # x 2 ports = 68 rules, over the 60 limit - resolve before flipping (e.g. drop
-  # :80 rules or raise the SG rules quota).
+  # ~34-CIDR partner allowlist: opening both :80 and :443 would be ~68 SG rules,
+  # over the 60-per-SG limit (RulesPerSecurityGroupLimitExceeded, hit
+  # 2026-09-24). So only :443 is opened; the :80 listener (301 to HTTPS) stays
+  # but is unreachable. Clients must use https://.
+  open_http_ingress = false
+  # Step 1 of 2: drop :80 first. :443 rules are added in the next PR together
+  # with enable_https, so the SG never holds both sets (68 > 60).
   open_https_ingress = false
 
   # LimeSurvey speaks plain HTTP on the instance; the ALB terminates client
