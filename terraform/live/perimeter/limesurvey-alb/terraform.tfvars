@@ -23,8 +23,9 @@ public_subnet_ids = [
 backend_private_ip = "10.12.1.83"
 backend_port       = 80
 
-# LimeSurvey's / usually 200s or 302s.
-health_check_path    = "/"
+# The app lives in /var/www/html/lime192/limesurvey; "/" returns 403 (no index in
+# the web root). Verified on the box 2026-12-30: this path returns 200.
+health_check_path    = "/lime192/limesurvey/"
 health_check_matcher = "200,301,302"
 
 # Stage 2: cert ISSUED (2026-12-30), HTTPS listener on, HTTP 301-redirects (no :80 ingress, see main.tf).
