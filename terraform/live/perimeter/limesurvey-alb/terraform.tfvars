@@ -27,8 +27,15 @@ backend_port       = 80
 health_check_path    = "/"
 health_check_matcher = "200,301,302"
 
-# Interim HTTP-only. Flip to true (and add a cert) once the domain is ready.
+# Stage 1: HTTP-only, ACM cert for limesurvey_host created PENDING. Publish the
+# acm_validation_records CNAME at the DNS provider; once the cert is ISSUED, set
+# this to true (stage 2). See the SG rule limit note in main.tf before flipping.
 enable_https = false
 
 # allowed_source_cidrs defaults to the partner allowlist in variables.tf
 # (carried from the source webserver SG's :443 rule). Override here to change it.
+
+# Hostname requested by the client. Lowercase on purpose (ACM normalises the
+# domain; mixed case causes a perpetual diff on acm_validation_records).
+limesurvey_host     = "lime.insightgrouppr.com"
+cert_request_serial = 1

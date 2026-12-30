@@ -20,7 +20,9 @@ backend_port       = 80
 health_check_path    = "/"
 health_check_matcher = "200,301,302"
 
-enable_https = false
+limesurvey_host     = "lime.example.com"
+cert_request_serial = 1
+enable_https        = false
 
 # allowed_source_cidrs: defaults to the partner allowlist in variables.tf.
 # allowed_source_cidrs = ["203.0.113.0/24"]

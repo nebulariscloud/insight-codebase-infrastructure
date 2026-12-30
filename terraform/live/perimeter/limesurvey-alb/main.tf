@@ -50,7 +50,9 @@ module "alb" {
   # HTTP-only interim + a ~33-CIDR partner allowlist = 66 SG rules if both
   # ports open, over the 60-per-SG limit (RulesPerSecurityGroupLimitExceeded,
   # hit 2026-09-24). No HTTPS listener yet, so skip the :443 ingress rules —
-  # halves the count to ~33. Flip back to true (remove this) when a cert lands.
+  # halves the count to ~33. NOTE for stage 2 (enable_https = true): ~34 CIDRs
+  # x 2 ports = 68 rules, over the 60 limit - resolve before flipping (e.g. drop
+  # :80 rules or raise the SG rules quota).
   open_https_ingress = false
 
   # LimeSurvey speaks plain HTTP on the instance; the ALB terminates client
@@ -65,8 +67,8 @@ module "alb" {
   health_check_path    = var.health_check_path
   health_check_matcher = var.health_check_matcher
 
-  # Interim: empty = HTTP-only. Wire an ACM cert here when the domain lands.
-  certificate_arn = ""
+  # Two-stage TLS: empty = HTTP-only until enable_https is set (cert ISSUED).
+  certificate_arn = var.enable_https ? local.limesurvey_cert.arn : ""
   enable_waf      = true
   waf_web_acl_arn = module.waf.web_acl_arn
 
@@ -78,6 +80,38 @@ module "alb" {
   tags = {
     Role = "limesurvey-alb"
   }
+}
+
+###############################################################################
+# ACM certificate, DNS validation (mirrors osticket-alb).
+#
+# The zone is external, so Terraform cannot create the validation record; it is
+# emitted via the acm_validation_records output for the DNS admin to add once.
+# Deliberately no aws_acm_certificate_validation resource - it would block the
+# apply waiting on a record Terraform does not control.
+#
+# for_each on a single-element set keyed by cert_request_serial: an ACM request
+# not validated within 72 hours goes VALIDATION_TIMED_OUT (terminal) and shows
+# no plan diff. Bumping cert_request_serial changes the resource address and
+# forces a fresh request. See osticket-alb/main.tf for the full rationale.
+###############################################################################
+resource "aws_acm_certificate" "limesurvey" {
+  for_each = toset([tostring(var.cert_request_serial)])
+
+  domain_name       = var.limesurvey_host
+  validation_method = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  tags = {
+    Role = "limesurvey-alb-cert"
+  }
+}
+
+locals {
+  limesurvey_cert = aws_acm_certificate.limesurvey[tostring(var.cert_request_serial)]
 }
 
 ###############################################################################
@@ -114,4 +148,25 @@ output "alb_arn" {
 output "target_group_arn" {
   description = "Target group ARN (the icc-limesurvey box is registered here)."
   value       = module.alb.target_group_arn
+}
+
+output "certificate_arn" {
+  description = "ACM cert ARN. Set enable_https = true once it is ISSUED."
+  value       = local.limesurvey_cert.arn
+}
+
+output "acm_validation_records" {
+  description = <<-EOT
+    DNS validation record to add to the external DNS as a CNAME (name -> value).
+    Once added the cert moves to ISSUED; then set enable_https = true and
+    re-apply.
+  EOT
+  value = {
+    for dvo in local.limesurvey_cert.domain_validation_options :
+    dvo.domain_name => {
+      name  = dvo.resource_record_name
+      type  = dvo.resource_record_type
+      value = dvo.resource_record_value
+    }
+  }
 }

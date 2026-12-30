@@ -117,6 +117,30 @@ variable "health_check_matcher" {
   default     = "200,301,302"
 }
 
+variable "limesurvey_host" {
+  description = "Public hostname for LimeSurvey. Also the ACM cert's domain name. Lowercase (ACM normalises it)."
+  type        = string
+}
+
+variable "cert_request_serial" {
+  description = <<-EOT
+    Bump by one to discard the current ACM certificate request and issue a new
+    one. An ACM request not validated within 72 hours goes to
+    VALIDATION_TIMED_OUT and can never be validated; because `status` is
+    computed, that shows no plan diff, so bumping this serial (part of the
+    resource address) is what forces a new request. The new cert has a
+    DIFFERENT validation CNAME - read `acm_validation_records` again.
+    History:
+      1 -> initial request.
+  EOT
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.cert_request_serial >= 1 && floor(var.cert_request_serial) == var.cert_request_serial
+    error_message = "cert_request_serial must be a whole number >= 1."
+  }
+}
+
 variable "enable_https" {
   description = <<-EOT
     INTERIM: false. There is no domain/cert yet, so the ALB serves LimeSurvey
