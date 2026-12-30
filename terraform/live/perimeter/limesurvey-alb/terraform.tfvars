@@ -39,3 +39,7 @@ enable_https = false
 # domain; mixed case causes a perpetual diff on acm_validation_records).
 limesurvey_host     = "lime.insightgrouppr.com"
 cert_request_serial = 1
+
+# Step 1 of 2: false. Set true (with enable_https = true) in step 2, after the
+# module-managed :80 rules are destroyed and the ACM cert is ISSUED.
+open_https_ingress = false
